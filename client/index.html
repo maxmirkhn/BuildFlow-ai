@@ -4,7 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BuildFlow - AI-Powered Development Platform</title>
+    <meta name="description" content="BuildFlow turns a simple prompt into a live React website you can edit, publish and download." />
+    <title>BuildFlow — Build websites with AI</title>
+
+    <!-- Pick the theme BEFORE the page draws, so night-mode users never see
+         a white flash. Saved choice first, otherwise the system setting. -->
+    <script>
+      try {
+        var saved = localStorage.getItem('theme')
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (dark) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+
+    <!-- Fonts: Geist (UI), Instrument Serif (accent words), Geist Mono (code & labels).
+         preconnect = open the connection early so the fonts load faster. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -1,4 +1,4 @@
-import { detectDependencies } from "./sandpackUtils";
+import { detectDependencies, TAILWIND_CDN } from "./sandpackUtils";
 
 export async function exportProjectZip(project) {
     if (!project) return;
@@ -38,9 +38,7 @@ export async function exportProjectZip(project) {
                     devDependencies: {
                         "@vitejs/plugin-react": "^4.2.0",
                         vite: "^5.0.0",
-                        tailwindcss: "^3.4.0",
-                        autoprefixer: "^10.4.0",
-                        postcss: "^8.4.0",
+                        // Tailwind comes from the CDN script in index.html
                     },
                 },
                 null,
@@ -81,7 +79,7 @@ export default defineConfig({
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${project.name || "My Website"}</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="${TAILWIND_CDN}"></script>
 </head>
 <body>
   <div id="root"></div>

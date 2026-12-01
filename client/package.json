@@ -13,7 +13,7 @@
     "@codesandbox/sandpack-react": "^2.20.0",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.20.0",
-    "file-server": "^2.2.1",
+    "file-saver": "^2.0.5",
     "jszip": "^3.10.2",
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^1.55.0",

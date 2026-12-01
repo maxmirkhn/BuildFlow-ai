@@ -1,51 +1,169 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,100..900;1,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS
+   Fonts are loaded in index.html. These lines create the Tailwind
+   classes font-sans, font-serif and font-mono.
+   ============================================================ */
 @theme {
-  --font-sans: 'Urbanist', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Page background. Creates the class bg-page (used by body and the navbar). */
+  --color-page: #fafafa;
 }
 
-/* Base */
+/* ============================================================
+   DAY / NIGHT MODE
+   1. "dark:" classes apply when <html> has the class "dark"
+      (set by the toggle and by the small script in index.html).
+   2. Tailwind v4 colors are CSS variables. In night mode we FLIP the
+      grey scale: zinc-950 (almost black) becomes almost white, white
+      becomes a dark surface, and so on. So every existing class
+      (bg-white, text-zinc-950, border-zinc-200...) switches theme by
+      itself. No need to add dark: to hundreds of elements.
+   ============================================================ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark; /* dark scrollbars, form controls and autofill */
+  --color-page: #09090b;
+  --color-white: #111113; /* cards and inputs */
+  --color-zinc-50: #161618;
+  --color-zinc-100: #1d1d20;
+  --color-zinc-200: #2a2a2e;
+  --color-zinc-300: #3b3b40;
+  --color-zinc-400: #65656d;
+  --color-zinc-500: #8c8c94;
+  --color-zinc-600: #a7a7af;
+  --color-zinc-700: #c5c5cc;
+  --color-zinc-800: #dddde2;
+  --color-zinc-900: #ededf0;
+  --color-zinc-950: #fafafa;
+}
+
+/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
 }
 
 body {
-  background-color: #fcfcfc;
-  color: #09090b;
+  background-color: var(--color-page);
+  color: var(--color-zinc-950);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease;
 }
 
-/* Scrollbars */
+::selection {
+  background: var(--color-zinc-900);
+  color: var(--color-page);
+}
+
+/* ============================================================
+   REUSABLE COMPONENT CLASSES
+   Instead of repeating 10 Tailwind classes on every button, we
+   name the pattern once: <button className="btn btn-primary">.
+   Change it here -> every button in the app changes.
+   ============================================================ */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5;
+  }
+  .btn-primary {
+    @apply bg-zinc-950 text-white hover:bg-zinc-800;
+  }
+  .btn-secondary {
+    @apply border border-zinc-200 bg-white text-zinc-900 shadow-xs hover:border-zinc-300 hover:bg-zinc-50;
+  }
+  .btn-ghost {
+    @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-950 shadow-xs transition outline-none placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-4 focus:ring-zinc-950/5;
+  }
+
+  .card {
+    @apply rounded-2xl border border-zinc-200/80 bg-white;
+  }
+
+  /* Small uppercase label, e.g. "HOW IT WORKS" */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase;
+  }
+}
+
+/* ---------- Decorative backgrounds ---------- */
+
+/* Pattern colors come from the theme, so they work in day AND night mode */
+:root {
+  --line: color-mix(in srgb, var(--color-zinc-950) 6%, transparent);
+  --dot: color-mix(in srgb, var(--color-zinc-950) 10%, transparent);
+  --dot-inverse: color-mix(in srgb, var(--color-white) 10%, transparent);
+}
+
+/* Faint grid that fades out towards the bottom (home hero) */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Dot pattern (project thumbnails, mock images) */
+.bg-dots {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* For the dark (inverted) panels */
+.bg-dots-light {
+  background-image: radial-gradient(var(--dot-inverse) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* ---------- Entrance animation ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect people who turned off animations in their OS settings */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* ---------- Scrollbars ---------- */
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #d4d4d8; }
+::-webkit-scrollbar-thumb { background: var(--color-zinc-200); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-zinc-300); }
 
-
-
-/* Dot loader static */
-.dot-loader {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.dot-loader span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #18181b;
-  opacity: 0.8;
-}
-
-
-/* Sandpack overrides */
+/* ---------- Sandpack overrides (fill the whole panel) ---------- */
 .sp-wrapper {
   border-radius: 0 !important;
   border: none !important;
@@ -59,19 +177,13 @@ body {
   height: 100% !important;
 }
 
-.sp-preview {
-  height: 100% !important;
-}
-
-.sp-preview-iframe {
-  height: 100% !important;
-}
-
+.sp-preview,
+.sp-preview-iframe,
 .sp-code-editor {
   height: 100% !important;
 }
 
-/* Marquee styles */
+/* ---------- Marquee (scrolling idea tags on the home page) ---------- */
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -80,7 +192,7 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 35s linear infinite;
+  animation: marquee 40s linear infinite;
 }
 
 .animate-marquee:hover {
@@ -88,6 +200,6 @@ body {
 }
 
 .masked-marquee {
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
 }
