@@ -155,6 +155,18 @@ function mergeFiles(currentFiles, result) {
 }
 
 // ---------- 6. Turn Gemini errors into clear messages ----------
+// First line of the underlying error, so the cause is visible in the app too
+function shortReason(error) {
+  let text = String(error?.message || error || 'unknown error');
+  try {
+    text = JSON.parse(text)?.error?.message || text; // Gemini often sends a JSON body
+  } catch {
+    // not JSON, keep the plain text
+  }
+  const cause = error?.cause?.code || error?.cause?.message;
+  return `${text.split('\n')[0].slice(0, 160)}${cause ? ` [${cause}]` : ''}`;
+}
+
 function toAiError(error) {
   if (error instanceof AiError) return error;
   if (error instanceof ApiError) {
@@ -171,10 +183,16 @@ function toAiError(error) {
     if (error.status === 503) {
       return new AiError(503, 'The AI is overloaded right now. Please try again in a moment.');
     }
-  } else {
-    console.error('AI request failed:', error);
+    if (error.status === 403) {
+      return new AiError(503, 'The AI key on the server was rejected by Google (permission denied).');
+    }
+    if (error.status === 400 && /location/i.test(error.message)) {
+      return new AiError(503, 'Gemini is not available in the server\'s region.');
+    }
+    return new AiError(502, `The AI could not generate the website (Gemini ${error.status}: ${shortReason(error)}).`);
   }
-  return new AiError(502, 'The AI could not generate the website. Please try again.');
+  console.error('AI request failed:', error);
+  return new AiError(502, `The AI could not generate the website (${shortReason(error)}).`);
 }
 
 // ---------- 7. Main function ----------
