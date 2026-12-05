@@ -166,12 +166,12 @@ Then fill in `server/.env`:
 
 | Variable | Required | Description |
 |---|---|---|
-| `MONGODB_URI` | ✅ | MongoDB connection string |
-| `JWT_SECRET` | ✅ | Long random string. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `GEMINI_API_KEY` | ✅ | Your Gemini API key |
+| `MONGODB_URI` | ✅ | MongoDB connection string; required for the API to start |
+| `JWT_SECRET` | ✅ | Long random string; required for auth. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `GEMINI_API_KEY` | For generation | Gemini API key; not required for signup or login |
 | `PORT` | | API port (default `5000`) |
-| `CLIENT_URL` | | Frontend URL for CORS (default `http://localhost:5180`) |
-| `NODE_ENV` | | `development` or `production` (production makes cookies HTTPS-only) |
+| `CLIENT_URL` | | Comma-separated frontend origins for CORS (for example `https://build-flow-ai-pi.vercel.app`) |
+| `NODE_ENV` | | `development` or `production` (production enables secure cross-site auth cookies) |
 | `GEMINI_MODEL` | | Model to try first. Run `npm run models` to list the models your key can use |
 | `AI_DAILY_LIMIT` | | AI generations per user per day (default `5`) |
 
@@ -195,7 +195,7 @@ Open **http://localhost:5180**, create an account and describe your first websit
 
 ### Production
 
-Build the client with `npm run build` in `client/`. If the API is on a different domain, set `VITE_BASE_URL` to the API URL when building.
+Set the backend's `CLIENT_URL` to `https://build-flow-ai-pi.vercel.app` and `NODE_ENV=production`. Vercel proxies `/api/*` requests to `https://buildflow-ai-2.onrender.com`, so no frontend API URL variable is required and auth cookies stay same-origin. The Vercel rewrite also serves the SPA for direct visits to client-side routes such as `/register`.
 
 ---
 

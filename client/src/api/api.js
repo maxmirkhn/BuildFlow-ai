@@ -3,14 +3,11 @@ import axios from "axios";
 // One axios instance for the whole app.
 //
 // baseURL:
-//  - Development: "" -> requests go to /api/... on the Vite server (5180),
-//    and the Vite proxy forwards them to Express (5000). See vite.config.js.
-//  - Production: set VITE_BASE_URL to the deployed server URL
-//    (e.g. https://buildflow-api.onrender.com) in the frontend host.
+//  - Development: Vite forwards /api/... to Express (5000).
+//  - Production: Vercel forwards /api/... to the Render API.
 //
-// withCredentials: send the httpOnly login cookie with every request.
 const api = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL || "",
+    baseURL: "",
     withCredentials: true,
 });
 

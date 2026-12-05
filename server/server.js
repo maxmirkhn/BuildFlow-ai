@@ -7,6 +7,14 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 
+const allowedClientOrigins = new Set([
+  'https://build-flow-ai-pi.vercel.app',
+  ...(process.env.CLIENT_URL || 'http://localhost:5180')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+]);
+
 // Stop early with a clear message if an important setting is missing
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing in server/.env (see .env.example)');
@@ -18,7 +26,9 @@ const app = express();
 // ---------- Middleware (runs on every request, in this order) ----------
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5180',
+    origin: (origin, callback) => {
+      callback(null, !origin || allowedClientOrigins.has(origin));
+    },
     credentials: true, // allow the login cookie
   }),
 );
