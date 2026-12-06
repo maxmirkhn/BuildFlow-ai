@@ -247,6 +247,8 @@ All routes are under `/api`. Routes marked 🔒 need the login cookie.
 - **Sessions** use a JWT in an **httpOnly, SameSite** cookie, so page JavaScript can't read the token.
 - **Ownership:** every project query is scoped to the logged-in user. Another user's project returns `404`, so it isn't even revealed to exist.
 - **Login errors** are the same for an unknown email and a wrong password, so attackers can't discover registered emails.
+- **Rate limiting:** 10 failed logins per email per 15 minutes (successful logins don't count), and 5 sign-ups per visitor IP per hour. Limits are keyed by email and by the visitor IP from the proxy headers, because every request reaches Render through the Vercel proxy.
+- **Security headers** via [helmet](https://helmetjs.github.io/): HSTS, `nosniff`, frame protection and a Content Security Policy. `X-Powered-By` is removed.
 - **The API key stays on the server.** The browser never talks to Gemini directly.
 - **AI quota:** the check and the increment happen in **one atomic MongoDB update**, so parallel requests can't get past the limit.
 - **Input limits:** prompts up to 2,000 characters, up to 60 files, 2 MB request bodies, and file-path validation.
@@ -284,7 +286,7 @@ BuildFlow-ai/
 - [x] Deploy (Vercel + Render + MongoDB Atlas)
 - [ ] Version history with restore
 - [ ] Automated API tests and CI
-- [ ] Rate limiting on login and security headers
+- [x] Rate limiting on login and security headers
 - [ ] Lazy-load the builder to reduce the initial bundle
 - [ ] Streaming AI responses
 

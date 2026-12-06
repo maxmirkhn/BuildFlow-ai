@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
@@ -24,6 +25,8 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 
 // ---------- Middleware (runs on every request, in this order) ----------
+// Security headers (HSTS, nosniff, frame protection, CSP...) and hides "X-Powered-By: Express"
+app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
