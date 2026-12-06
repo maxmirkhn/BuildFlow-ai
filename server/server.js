@@ -7,13 +7,13 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 
-const allowedClientOrigins = new Set([
-  'https://build-flow-ai-pi.vercel.app',
-  ...(process.env.CLIENT_URL || 'http://localhost:5180')
+// Frontend origins allowed by CORS, from CLIENT_URL (comma-separated)
+const allowedClientOrigins = new Set(
+  (process.env.CLIENT_URL || 'http://localhost:5180')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-]);
+);
 
 // Stop early with a clear message if an important setting is missing
 if (!process.env.JWT_SECRET) {
