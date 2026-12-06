@@ -15,7 +15,7 @@ Watch it run live in the browser, refine it by chatting, then publish it to a pu
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat&logo=mongodb&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
-**Live demo:** _coming soon_
+**Live demo:** [build-flow-ai-rust.vercel.app](https://build-flow-ai-rust.vercel.app)
 
 </div>
 
@@ -170,7 +170,7 @@ Then fill in `server/.env`:
 | `JWT_SECRET` | ✅ | Long random string; required for auth. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `GEMINI_API_KEY` | For generation | Gemini API key; not required for signup or login |
 | `PORT` | | API port (default `5000`) |
-| `CLIENT_URL` | | Comma-separated frontend origins for CORS (for example `https://build-flow-ai-pi.vercel.app`) |
+| `CLIENT_URL` | | Comma-separated frontend origins for CORS (for example `https://build-flow-ai-rust.vercel.app`) |
 | `NODE_ENV` | | `development` or `production` (production enables secure cross-site auth cookies) |
 | `GEMINI_MODEL` | | Model to try first. Run `npm run models` to list the models your key can use |
 | `AI_DAILY_LIMIT` | | AI generations per user per day (default `5`) |
@@ -195,7 +195,25 @@ Open **http://localhost:5180**, create an account and describe your first websit
 
 ### Production
 
-Set the backend's `CLIENT_URL` to `https://build-flow-ai-pi.vercel.app` and `NODE_ENV=production`. Vercel proxies `/api/*` requests to `https://buildflow-ai-2.onrender.com`, so no frontend API URL variable is required and auth cookies stay same-origin. The Vercel rewrite also serves the SPA for direct visits to client-side routes such as `/register`.
+The live app runs on **Vercel** (frontend), **Render** (API) and **MongoDB Atlas** (database).
+
+| Part | Host | URL |
+|---|---|---|
+| Frontend | Vercel (root directory `client`) | https://build-flow-ai-rust.vercel.app |
+| API | Render web service, **Oregon (US)** region (root directory `server`, `npm install` / `npm start`) | https://buildflow-ai-3.onrender.com |
+| Database | MongoDB Atlas | |
+
+**How they connect.** [`client/vercel.json`](client/vercel.json) rewrites `/api/*` to the Render API and serves `index.html` for client-side routes such as `/register`. The browser only ever talks to the Vercel domain, so the auth cookie is first-party and no frontend API URL variable is needed.
+
+**Render environment variables:** `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL` (optional), `NODE_ENV=production` and `CLIENT_URL=https://build-flow-ai-rust.vercel.app`. Don't set `PORT`; Render provides it.
+
+**Deployment notes**
+
+- Both hosts deploy from GitHub `main`. Commit and push before testing a fix.
+- Pick a Render region where the Gemini API is available (for example Oregon). From an unsupported region every generation fails with *"Gemini is not available in the server's region."* A Render service can't change region, so create a new service instead.
+- Use the project's main Vercel domain. Per-deployment URLs (`*-<hash>-*.vercel.app`) are protected by Vercel Authentication.
+- The free Render plan sleeps after about 15 minutes of inactivity, so the first request afterwards can take 30–60 seconds.
+- A generation takes around a minute. Wait for it instead of clicking again.
 
 ---
 
@@ -263,7 +281,7 @@ BuildFlow-ai/
 
 ## Roadmap
 
-- [ ] Deploy (Vercel + Render + MongoDB Atlas)
+- [x] Deploy (Vercel + Render + MongoDB Atlas)
 - [ ] Version history with restore
 - [ ] Automated API tests and CI
 - [ ] Rate limiting on login and security headers
